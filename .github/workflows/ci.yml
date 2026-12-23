@@ -8,13 +8,12 @@ on:
 
 permissions:
   contents: read
-  packages: write        # needed to push the image to GitHub Container Registry (ghcr.io)
+  packages: write
 
 env:
   REGISTRY: ghcr.io
 
 jobs:
-  # ---------- Stage 1: BUILD ----------
   build:
     runs-on: ubuntu-latest
     steps:
@@ -28,7 +27,6 @@ jobs:
       - name: Check that the code compiles
         run: python -m compileall app wsgi.py
 
-  # ---------- Stage 2: TEST ----------
   test:
     needs: build
     runs-on: ubuntu-latest
@@ -42,7 +40,6 @@ jobs:
       - name: Run automated tests
         run: python -m unittest discover -s tests -v
 
-  # ---------- Stage 3: PACKAGE (build image, smoke-test it, push to GHCR) ----------
   package:
     needs: test
     runs-on: ubuntu-latest
@@ -72,7 +69,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}   # built-in token, no secret is stored in the repo
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Extract image tags
         if: github.event_name == 'push'
