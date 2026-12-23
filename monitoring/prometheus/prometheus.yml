@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 5s        # how often Prometheus pulls /metrics (short, so the demo reacts quickly)
+  evaluation_interval: 5s    # how often alert rules are evaluated
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  - job_name: notes-app          # name shown in the "up{job=...}" metric and in Status > Targets
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["app:5000"]    # "app" is the docker-compose service name (Docker DNS)
+        labels:
+          service: notes-service
+
+  - job_name: prometheus         # Prometheus also monitors itself
+    static_configs:
+      - targets: ["localhost:9090"]
